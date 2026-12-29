@@ -30,8 +30,8 @@ code 1. The zip is still written so it can be inspected, but it is then **not co
 
 | State | Zip size | Result |
 |---|---|---|
-| `main` at `d8b03a2` (this branch) | **84.9 MB** | missing: `notebooks/05_classification_ls.ipynb`, `results/ls/` (both on `ls-models`, PR #53, not merged); exit 1 |
-| `main` + `ls-models` merged in a temporary worktree (not committed) | **86.3 MB** | all expected items present; exit 0 |
+| `main` at `d8b03a2` (this branch, after excluding `docs/handover/` and `docs/claude/`) | **84.9 MB** | missing: notebooks 04 and 08 and `results/er/` (ER, not merged), `notebooks/05_classification_ls.ipynb` and `results/ls/` (PR #53, not merged); exit 1 |
+| `main` + `ls-models` merged in a temporary worktree (not committed; before ER's files were added to the expected list and before the docs exclusion) | **86.3 MB** | all items expected at that time present; exit 0 |
 
 Both runs: `unzip -t` without errors, no forbidden file in the zip, row counts read from
 the Parquet metadata inside the zip match `manifest.csv` for all 6 tables
@@ -46,10 +46,12 @@ Notes printed in both runs:
 
 ## Assumptions
 
-- `EXPECTED_NOTEBOOKS` lists the notebooks on `main` plus `05_classification_ls.ipynb`;
-  `EXPECTED_RESULTS` lists `results/lk` and `results/ls`. **ER's notebook(s) from the
-  tests/PostgreSQL branch are not in the list** because I do not know their names. Every
+- `EXPECTED_NOTEBOOKS` lists the notebooks on `main` plus `04_hypothesis_tests_er.ipynb`,
+  `05_classification_ls.ipynb` and `08_postgresql_er.ipynb`; `EXPECTED_RESULTS` lists
+  `results/er`, `results/lk` and `results/ls` (names from the team, 2026-12-29). Every
   notebook in `notebooks/` is added anyway; the list only makes missing ones visible.
+- `docs/handover/` and `docs/claude/` are left out of the zip (internal working notes,
+  team decision 2026-12-29); `docs/ai-log.md` and the other docs stay in.
 - `presentation/` is not in the zip (not in the brief; the PDF and the video go to Moodle
   as separate files).
 - Parquet and PNG files are stored without extra compression (already compressed). This
@@ -61,8 +63,8 @@ Notes printed in both runs:
 
 1. Merge order: build the final zip only after the branches of ER and LK and PR #53 are
    merged, then check that the script ends with "All expected items present".
-2. ER: add the names of your notebook(s) to `EXPECTED_NOTEBOOKS` (and `results/er` to
-   `EXPECTED_RESULTS` if you save result tables), and run `01_first_eda_er.ipynb`.
+2. ER: run `01_first_eda_er.ipynb` (it has no outputs). Your notebooks 04 and 08 and
+   `results/er/` are expected by the script and reported as missing until merged.
 3. If `data-v2` (with the 4 missing days) is published before the submission: build with
    `--data-dir data/export/data-v2` and update the row counts and "450 of 454 days" in
    `docs/submission-readme.md`.

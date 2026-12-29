@@ -6,7 +6,8 @@ collects everything into one zip so that nothing is forgotten on the last evenin
 - README_SUBMISSION.md at the top (a copy of docs/submission-readme.md),
 - all notebooks (with their saved outputs) plus an HTML copy of each one,
 - the code and documentation (src/, tests/, docs/, results/, README.md,
-  requirements.txt, docker-compose.yml, .env.example),
+  requirements.txt, docker-compose.yml, .env.example); the internal working notes in
+  docs/handover/ and docs/claude/ are left out,
 - the data of release data-v1 (6 Parquet files + manifest.csv),
 - optionally a folder with raw-data samples (data/export/raw_samples/), if it exists.
 
@@ -45,12 +46,14 @@ EXPECTED_NOTEBOOKS = [
     "01_first_eda_er.ipynb",
     "02_eda_lk.ipynb",
     "03_slide_figures_lk.ipynb",
+    "04_hypothesis_tests_er.ipynb",
     "05_classification_ls.ipynb",
     "06_eda_final_lk.ipynb",
     "07_map_kmeans_lk.ipynb",
+    "08_postgresql_er.ipynb",
 ]
 # Result folders we expect inside results/ (one per person who saves result tables)
-EXPECTED_RESULTS = ["lk", "ls"]
+EXPECTED_RESULTS = ["er", "lk", "ls"]
 
 # Folders and single files copied as they are (paths relative to the repo root)
 FOLDERS = ["src", "tests", "docs", "results"]
@@ -66,6 +69,8 @@ RAW_SAMPLES_DIR = ROOT / "data" / "export" / "raw_samples"   # optional
 # Never put these into the zip (matched against every part of the path)
 FORBIDDEN = [".env", "*.sqlite", "*.sqlite3", "*.db", ".git", ".venv", "venv",
              "CLAUDE.local.md", "settings.local.json"]
+# Internal working notes, left out on purpose (docs/ai-log.md and the other docs stay in)
+EXCLUDED_DIRS = ["docs/handover", "docs/claude"]
 # Clutter that is skipped silently (not secret, just useless)
 CLUTTER = ["__pycache__", "*.pyc", ".ipynb_checkpoints", ".DS_Store", "Thumbs.db", "*.etag"]
 
@@ -170,8 +175,12 @@ def main():
             before = summary.get(folder, (0, 0))
             for path in sorted((ROOT / folder).rglob("*")):
                 rel = path.relative_to(ROOT)
-                if path.is_file() and not matches(rel, CLUTTER):
-                    count(folder, add_file(zf, path, rel.as_posix()))
+                if not path.is_file() or matches(rel, CLUTTER):
+                    continue
+                # Skip internal working notes (whole folders, see EXCLUDED_DIRS)
+                if any(rel.as_posix().startswith(d + "/") for d in EXCLUDED_DIRS):
+                    continue
+                count(folder, add_file(zf, path, rel.as_posix()))
             if summary.get(folder, (0, 0)) == before:
                 missing.append(f"{folder}/ (folder is empty)")
 

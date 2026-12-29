@@ -1,7 +1,7 @@
 # Submission materials, group 3
 
 ZHAW School of Management and Law · BSc Business Information Technology · Module Data
-Analytics (3DA), HS 2026 · Group 3 (Erion, Lorenzo, Levin)
+Analytics (3DA), HS 2026 · Group 3: Erion Rexhepi, Lorenzo Salce, Levin Kuhn
 
 **Research question:** Does precipitation (rain or snow) increase the probability of an
 arrival delay of 3 minutes or more more strongly in regional rail traffic than in
@@ -22,14 +22,15 @@ This file is also at the top of `materials_group_03.zip` as `README_SUBMISSION.m
 | `src/` | Python code: data collection (APIs), cleaning, SQL join, database access, export/loader |
 | `tests/` | checks for time zones (DST), weather completeness and the entry-delay rule |
 | `results/` | small result tables (CSV) written by the notebooks |
-| `docs/` | research design, decisions, integration log, AI log, grading, work plan |
+| `docs/` | research design, decisions, integration log, AI log, grading, work plan (internal working notes in `docs/handover/` and `docs/claude/` are left out) |
 | `README.md` | the repository README (structure, team rules) |
 | `requirements.txt`, `docker-compose.yml`, `.env.example` | Python packages, PostgreSQL setup, settings template |
 | `data/raw_samples/` | only present if raw-data samples were exported |
 
-Notebooks by owner (initials ER = Erion, LS = Lorenzo, LK = Levin): the suffix of each
-file name shows its owner. `05_classification_ls.ipynb` contains the models
-(classification tree, random forest); the EDA, map and k-means notebooks are by LK.
+Notebooks by owner (initials ER = Erion Rexhepi, LS = Lorenzo Salce, LK = Levin Kuhn): the suffix of each
+file name shows its owner. `04_hypothesis_tests_er.ipynb` contains the hypothesis tests
+and `08_postgresql_er.ipynb` the PostgreSQL part (ER), `05_classification_ls.ipynb` the
+models (classification tree, random forest); the EDA, map and k-means notebooks are by LK.
 
 ### The data in `data/data-v1/`
 
