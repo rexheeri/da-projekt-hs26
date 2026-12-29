@@ -1,0 +1,4 @@
+cluster,stops,rate_dry_mean,rate_precip_mean,diff_pp_mean,arrivals_median,ld_share_pct_mean,ld_hubs
+1,70,2.49,5.51,3.02,35051.0,0.36,1
+2,52,4.11,9.53,5.42,69454.0,4.0,8
+3,35,7.1,14.62,7.52,35088.0,0.04,0

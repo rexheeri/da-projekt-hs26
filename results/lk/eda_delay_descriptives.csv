@@ -1,0 +1,3 @@
+traffic_type,n,mean_min,sd_min,min_min,max_min,q25,median,q75,q95,q99
+regional,9513938,0.89,1.47,-10.73,297.83,0.17,0.65,1.3,2.95,5.35
+long_distance,590235,1.26,5.03,-14.88,276.02,-0.1,0.5,1.35,4.0,20.83
