@@ -1,0 +1,9 @@
+traffic_type,model,variant,best_params,cv_auc_mean,cv_auc_std
+regional,tree,A,{'min_samples_leaf': 2000},0.7068959789557221,0.010510280348156166
+regional,tree,B,{'min_samples_leaf': 2000},0.7112112486587195,0.00941946893878782
+regional,forest,A,"{'max_depth': 16, 'min_samples_leaf': 500}",0.7200223376077484,0.016100119124336044
+regional,forest,B,"{'max_depth': 12, 'min_samples_leaf': 100}",0.7398646875144224,0.008442012318827552
+long_distance,tree,A,{'min_samples_leaf': 2000},0.6306582069077471,0.008022233332156322
+long_distance,tree,B,{'min_samples_leaf': 2000},0.6339173597283468,0.0037874850276552485
+long_distance,forest,A,"{'max_depth': 8, 'min_samples_leaf': 500}",0.6544222965281747,0.009654656548155947
+long_distance,forest,B,"{'max_depth': 12, 'min_samples_leaf': 500}",0.6724082197822492,0.005780427380666169

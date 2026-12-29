@@ -1,0 +1,5 @@
+traffic_type,split,rows,days,delay_rate
+regional,train,397289,299,0.05132032349247022
+regional,test,202702,151,0.04286588193505737
+long_distance,train,390754,299,0.08371507393398404
+long_distance,test,199481,151,0.07404213935161745
