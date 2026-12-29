@@ -46,7 +46,7 @@ Train / CV / test AUC (forest B): regional 0.790 / 0.740 / 0.718, long-distance
 0.700 / 0.672 / 0.626.
 
 **Permutation importance (forest B, test set, drop in AUC)**: regional `rush_hour` 0.071,
-`hour` 0.033, `weekday` 0.028, `holiday` 0.027, `precip_mm` 0.020, `month` 0.016,
+`hour` 0.033, `weekday` 0.028, `holiday` 0.027, `precip_mm` 0.020, `month` 0.015,
 `temp_c` 0.009, `is_snow` 0.000. Long-distance `hour` 0.027, `weekday` 0.023, `holiday`
 0.022, `precip_mm` 0.019, `month` 0.015, `rush_hour` 0.014, `temp_c` 0.011, `is_snow`
 0.000. All three weather columns shuffled together: regional 0.027, long-distance 0.030.
