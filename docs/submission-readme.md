@@ -25,7 +25,7 @@ This file is also at the top of `materials_group_03.zip` as `README_SUBMISSION.m
 | `docs/` | research design, decisions, integration log, AI log, grading, work plan (internal working notes in `docs/handover/` and `docs/claude/` are left out) |
 | `README.md` | the repository README (structure, team rules) |
 | `requirements.txt`, `docker-compose.yml`, `.env.example` | Python packages, PostgreSQL setup, settings template |
-| `data/raw_samples/` | only present if raw-data samples were exported |
+| `data/raw_samples/` | raw-data samples of the three original sources, unchanged rows (Ist-Daten of 08.01.2026 for trains at ZH stops, one MeteoSwiss hourly file, service points of canton ZH) with a `README.txt` on sources and filters; written by `python -m src.export_raw_samples` |
 
 Notebooks by owner (initials ER = Erion Rexhepi, LS = Lorenzo Salce, LK = Levin Kuhn): the suffix of each
 file name shows its owner. `04_hypothesis_tests_er.ipynb` contains the hypothesis tests
@@ -46,8 +46,7 @@ A fixed snapshot of the team database (release `data-v1`, also on the GitHub rel
 | `calendar_days` | 883 | public holidays, school holidays, winter, month |
 
 Period: winter half-years (November–March) 2023/24, 2024/25, 2025/26; **450 of 454 days**
-(28.–31.01.2025 are missing because the archive file uses a compression the standard
-library cannot read). The column definitions are in `docs/onboarding.md` § 9 and
+(28.–31.01.2025 are not loaded: the archive uses Deflate64 compression, which Python's standard library cannot read; an alternative package was tested but not added to the pipeline). The column definitions are in `docs/onboarding.md` § 9 and
 `docs/research-design.md` § 2; all joins and cleaning steps with row counts before and
 after are in `docs/integration-log.md`.
 
@@ -78,6 +77,8 @@ top to bottom (in Jupyter: "Restart Kernel and Run All").
 
 **PostgreSQL instead of SQLite** (same code, needs Docker): copy `.env.example` to `.env`,
 uncomment the `DATABASE_URL` line, run `docker compose up -d`, then `load_shared` as above.
+Loading into PostgreSQL takes about 45 minutes (row-by-row inserts); notebook
+`08_postgresql_er.ipynb` shows that it gives the same counts as SQLite.
 All SQL goes through `src/db.py` and is written to run on both databases.
 
 **Rebuild everything from the original sources** (about 17 GB download, about 2 hours):

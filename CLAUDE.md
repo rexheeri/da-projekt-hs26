@@ -119,8 +119,10 @@ die Folgen für die Bewertung.
   eine kompakte Export-Funktion dazu: die Analysetabelle(n) und eine
   Rohdaten-Stichprobe als CSV oder Parquet sowie die Skripte zum vollständigen
   Neuaufbau.
-- Vor dem Commit Notebook-Outputs löschen, ausser bei Grafiken, die bewusst
-  sichtbar bleiben sollen.
+- **Finale Notebooks werden mit allen Outputs committet** (Tabellen, Texte und
+  Grafiken müssen in der Abgabe sichtbar sein). Vorher einmal von oben nach
+  unten frisch ausführen. Zwischenstände ohne Wert dürfen ohne Outputs
+  committet werden.
 - **Git workflow:** 1. `git pull` before starting. 2. Work on your own branch
   (`<issue-nr>-<short-name>`), never directly on main. 3. Open a PR; merge to
   main only when it works and has been checked. This applies to everyone,
