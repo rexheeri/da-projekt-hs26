@@ -1,6 +1,4 @@
-,n,n,rate,rate
-traffic_type,long_distance,regional,long_distance,regional
-mm_class,,,,
+mm_class,n_long_distance,n_regional,rate_long_distance,rate_regional
 0 (dry),505342.0,8147239.0,7.14,4.09
 0.1-0.2,26107.0,407024.0,11.58,7.73
 0.3-0.5,19139.0,310713.0,12.53,8.21

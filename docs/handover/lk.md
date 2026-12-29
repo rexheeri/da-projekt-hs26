@@ -30,9 +30,9 @@ Snow: 79,835 regional and 4,729 long-distance arrivals (under 1 % of each group)
 
 - The descriptive picture supports H1 for both traffic types: the delay rate is clearly higher with precipitation and rises with the amount of precipitation.
 - For H2 the two effect measures disagree, as already decided on 03.11.: **absolute (primary) larger for long-distance (+6.3 vs. +5.1 pp), relative larger for regional (2.24 vs. 1.88).**
-  The stop map adds a reason: the pp difference is roughly proportional to the baseline (ratio about 2.2 at a typical stop, uncorrelated with the baseline), so pp mostly reflects that long-distance starts from a higher baseline (7.1 vs. 4.1 %).
+  The stop map adds context: the pp difference is roughly proportional to the baseline (ratio about 2.2 at a typical stop, uncorrelated with the baseline), so pp mostly reflects that long-distance starts from a higher baseline (7.1 vs. 4.1 %).
 - At the 9 hubs, where both types run, the long-distance difference is larger at 6 of 9 (no inference; train mix and hours differ).
-- Confounding is large: hour, weekday (figure 3), month and winter (figure 5) move the delay rate as much as the weather. Controls are needed before any claim about "stronger".
+- Confounding is large: hour, weekday (figure 3), month and winter (figure 5) move the delay rate as much as the weather. Controls are needed before the effect comparison (H2).
 - Nothing here is causal. These numbers are the starting point for ER's tests and LS's models, not a replacement.
 
 ## 3. Slide drafts (max. 4)
@@ -48,9 +48,9 @@ Snow: 79,835 regional and 4,729 long-distance arrivals (under 1 % of each group)
 - Say: rush hours dominate, so hour and weekday are controls; precipitation 4.1 → 9.2 % regional, 7.1 → 13.4 % long-distance, uncontrolled.
 
 **Slide C: Geodata (bonus)**
-- Message: "The extra delay under precipitation appears at almost every stop and is largest in the Zurich agglomeration."
+- Message: "The delay rate is higher with precipitation at almost every stop, but the size of the difference varies from 0 to 14 pp."
 - Figure: `final_lk_map_effect.png` (regional and long-distance separate). Mention the interactive HTML in the appendix.
-- Say: 155 of 157 stops positive; only 9 long-distance hubs have enough data; descriptive.
+- Say: 155 of 157 regional stops and all 9 long-distance hubs positive; the largest regional differences are single stops spread over the canton (Oberrieden Dorf +14.0 pp, Illnau +12.4, Niederhasli +10.6, Kempten +10.0), not one compact area; the smallest are in the north where the dry rate is already very low. Only 9 long-distance hubs have enough data; descriptive.
 
 **Slide D: k-means (bonus)**
 - Message: "Stops form a continuum of delay levels; k-means cuts it into three groups, and hubs do not separate cleanly."
@@ -79,6 +79,8 @@ Snow: 79,835 regional and 4,729 long-distance arrivals (under 1 % of each group)
 | 2026-12-29 | LK | Claude Code | Planning numbers in the task brief | Correction of the brief | "35 stops with both traffic types" is true, but 26 of them have a median of 5.5 long-distance arrivals. Only 9 can be used for a stop-level rate. This changes the long-distance panel of the map to 9 coloured stops. |
 | 2026-12-29 | LK | stats-reviewer agent | Review of both notebooks | 19 findings, none wrong in the main numbers | Fixed: non-portable SQL (item 1), wrong median of the excluded stops (22 for all 35, 5.5 for the 26), claims without printed output, causal verbs in titles, naive CIs not labelled, no check against station distance, k-means features nearly duplicate. |
 | 2026-12-29 | LK | Claude Code | Generating notebooks by script | Worked, but costly | Quoting and escaping in the generator script broke several patches (triple quotes, `\n`). Each took a rerun. Lesson: edit the notebook directly or test small. |
+| 2026-12-29 | LK | Claude Code | Cluster figure of notebook 07 | Corrected after a team check | Circle size was scaled with the maximum of each cluster, but the footer said "Circle size = arrivals", so sizes were not comparable between clusters; hubs were drawn as empty rings. Now one scale over all stops, big circles first, hubs last filled in the cluster colour. The effect map had the same problem between its two panels (one scale per panel); fixed too. |
+| 2026-12-29 | LK | Claude Code | Spatial statement in notebook 07 and slide draft | Corrected after a team check | "Largest in the Zurich agglomeration" came from looking at the map and is not backed by `stop_metrics.csv` (largest differences: Oberrieden Dorf, Illnau, Niederhasli, Kempten, spread over the canton). Replaced by a statement that the numbers support. Also the CSV `eda_rate_by_intensity.csv` was saved with a two-row header; now flat. |
 
 Advantages: fast iteration on figures and checks; the review agent found a real portability problem. Disadvantage: confident wrong sentences written ahead of the data; needs a check of every claim against the output.
 
@@ -94,7 +96,7 @@ Advantages: fast iteration on figures and checks; the review agent found a real 
 
 - ER (tests): H2 needs the controls (hour, weekday, rush hour, holiday, month, winter). Standard errors should account for dependence (e.g. block bootstrap by service date and weather hour or daily aggregation as in H3). Figures 3 and 5 show why.
 - LS (models): the k-means result says nothing about features for the classifier. The AUC gain from weather is the cleaner comparison.
-- Team: decide how to word "stronger" (absolute vs. relative) on the slide "Expected results" and in the report. Notebook 07 shows pp is roughly proportional to the baseline.
+- Discussion point for the report: the long-distance baseline is higher (7.1 vs. 4.1 % dry). The effect measure itself is decided (absolute pp primary, risk ratio as robustness check, 03.11.). Notebook 07 shows that the pp difference is roughly proportional to the baseline, which belongs in the discussion of H2.
 - Team: check the SQL on PostgreSQL once ER has the database running (types of `delayed`, division in the `NULLIF` expressions).
 - Team: which of the figures go into the report. The map and k-means figures have a lot of detail; slide C and D may need a crop.
 - 28.-31.01.2025 still missing (`data-v2`); rerun of both notebooks is enough afterwards (about 3 minutes each).
