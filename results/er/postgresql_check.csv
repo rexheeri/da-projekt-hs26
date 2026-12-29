@@ -1,0 +1,2 @@
+backend,analysis_base_rows,tables_match_manifest,h1_h2_counts_equal_sqlite
+postgresql,10104173,True,True

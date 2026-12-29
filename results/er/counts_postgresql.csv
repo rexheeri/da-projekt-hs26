@@ -1,0 +1,7 @@
+traffic_type,precip_cat,n,delayed
+long_distance,dry,505342,36072
+long_distance,rain,80164,10076
+long_distance,snow,4729,1334
+regional,dry,8147239,333208
+regional,rain,1286864,109273
+regional,snow,79835,15786

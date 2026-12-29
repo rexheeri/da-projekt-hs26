@@ -1,0 +1,3 @@
+notebook,query,compared,equal
+05 (LS),rows per traffic type x winter x month; split summary,"long-distance rows, days, delay rate; regional days",True
+07 (LK),"analysis_base JOIN stops, GROUP BY stop and traffic type","all counts, rates to 2 decimals",True

@@ -1,0 +1,13 @@
+traffic_type,delayed,precip_cat,observed,expected
+regional,delayed,dry,333208,392435.89508497954
+regional,delayed,rain,109273,61985.615702772084
+regional,delayed,snow,15786,3845.4892122483875
+regional,on_time,dry,7814031,7754803.10491502
+regional,on_time,rain,1177591,1224878.384297228
+regional,on_time,snow,64049,75989.51078775161
+long_distance,delayed,dry,36072,40652.70416698434
+long_distance,delayed,rain,10076,6448.867058036206
+long_distance,delayed,snow,1334,380.42877497945733
+long_distance,on_time,dry,469270,464689.29583301564
+long_distance,on_time,rain,70088,73715.13294196379
+long_distance,on_time,snow,3395,4348.571225020542
