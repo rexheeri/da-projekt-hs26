@@ -2,7 +2,7 @@
 
 ZHAW School of Management and Law · BSc Business Information Technology · Module Data Analytics (3DA), HS 2026
 
-> **Status (29.12.2026):** analysis complete. Data collection, database (SQLite and PostgreSQL), EDA, hypothesis tests, classification models, map and k-means are done and merged. Open until the submission on 10.01.2027: report PDF and video.
+> **Status (29.12.2026):** analysis complete. Data collection, database (SQLite and PostgreSQL), EDA, hypothesis tests, classification models, map and k-means are done and merged. Open until the submission on 10.01.2027: presentation PDF and video.
 
 ## Research question
 
@@ -20,7 +20,7 @@ With precipitation, the share of arrivals at least 3 minutes late rises clearly 
 | MeteoSwiss Open Data, STAC API | `ch.meteoschweiz.ogd-smn`, `ogd-smn-precip` (hourly), `ogd-nime` (daily fresh snow, validation only) | precipitation, temperature, snow |
 | Service point directory (atlas), opentransportdata.swiss | `service-point-v2` | stop number (BPUIC), coordinates, canton |
 
-Study area: canton of Zurich (182 train stops). Study period: winter half-year (Nov–Mar) 2023/24, 2024/25, 2025/26: 450 of 454 days (28.–31.01.2025 cannot be read from the archive, a final limitation).
+Study area: canton of Zurich (182 train stops). Study period: winter half-year (Nov–Mar) 2023/24, 2024/25, 2025/26: 450 of 454 days. 28.–31.01.2025 are not loaded: the archive uses Deflate64 compression, which Python's standard library cannot read; an alternative package was tested but not added to the pipeline (final limitation).
 
 Raw data is **not** committed (too large). Every script under `src/` must be able to rebuild `data/` from scratch.
 

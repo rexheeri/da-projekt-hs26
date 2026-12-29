@@ -258,8 +258,8 @@ baseline (4.1 % vs. 7.1 % dry). The absolute measure was fixed as primary on
   misleading.
 - **Study period:** a few winter months in one region do not generalize to
   all of Switzerland or to summer thunderstorms.
-- **Four days missing:** 28.–31.01.2025 (Deflate64 compression in the archive
-  ZIP) are not in the data: 450 of 454 days. Final limitation, no later release.
+- **Four days missing:** 28.–31.01.2025 are not loaded: the archive uses Deflate64 compression, which Python's standard library cannot read; an alternative package was tested but not added to the pipeline. 450 of 454 days; effect on the
+  results not tested. Final limitation, no later release.
 - **Cancellations-as-delayed check not run:** cancelled rows are dropped before
   the weather join, so the planned robustness check (decision 2026-11-03) could
   not be computed.
