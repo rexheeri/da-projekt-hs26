@@ -3,7 +3,7 @@
 Branch `ls-models` · notebook `notebooks/05_classification_ls.ipynb` · numbers in
 `results/ls/*.csv` · figures `presentation/figures/final_ls_*.png` · date 2026-12-29.
 All numbers are from the test winter 2025/26 unless stated otherwise. Data: release
-`data-v1` (450 of 454 days), SQLite.
+`data-v1` (450 of 454 days), SQLite. Revised 2026-12-29 after the team review.
 
 ## 1. Key results
 
@@ -16,79 +16,114 @@ holiday, month`; B = A + `precip_mm, temp_c, is_snow`. `class_weight="balanced"`
 **Core result: AUC gain from weather (B − A), 95 % CI from a bootstrap over test days
 (1,000 draws, same days for both traffic types)**
 
-| Model | Traffic type | AUC A | AUC B | Gain B − A [95 % CI] | Relative gain* [95 % CI] |
+| Model | Traffic type | AUC A | AUC B | Gain B − A [95 % CI] | CI includes 0? |
 |---|---|---|---|---|---|
-| Random Forest | regional | 0.705 | 0.718 | **+0.014** [+0.005, +0.023] | 6.7 % [2.4, 11.6] |
-| Random Forest | long-distance | 0.612 | 0.626 | **+0.014** [+0.007, +0.022] | 12.9 % [6.3, 20.7] |
-| Random Forest | regional − long-distance | | | **−0.001** [−0.007, +0.007] | −6.2 pp [−12.4, −0.4] |
-| Tree (depth 4) | regional | 0.685 | 0.691 | +0.006 [−0.003, +0.016] | 3.4 % [−1.6, 9.3] |
-| Tree (depth 4) | long-distance | 0.584 | 0.591 | +0.007 [−0.001, +0.017] | 8.7 % [−1.6, 21.6] |
-| Tree (depth 4) | regional − long-distance | | | −0.001 [−0.013, +0.010] | −5.3 pp [−17.4, +4.6] |
+| Random Forest | regional | 0.704 | 0.718 | **+0.014** [+0.005, +0.023] | no |
+| Random Forest | long-distance | 0.611 | 0.626 | **+0.014** [+0.007, +0.022] | no |
+| Random Forest | regional − long-distance | | | **−0.001** [−0.007, +0.007] | yes |
+| Tree (depth 4) | regional | 0.684 | 0.691 | +0.006 [−0.003, +0.016] | **yes** |
+| Tree (depth 4) | long-distance | 0.584 | 0.591 | +0.007 [−0.001, +0.017] | **yes** |
+| Tree (depth 4) | regional − long-distance | | | −0.001 [−0.013, +0.010] | yes |
 
-\* relative gain = (AUC_B − AUC_A) / (AUC_A − 0.5): the gain relative to how far the
-controls-only model is above guessing.
+"Weather improves the prediction" therefore holds for the **Random Forest only**; for the
+depth-4 tree both CIs include 0.
 
 **Test measures (threshold 0.5)**
 
 | Model | Type | Var. | ROC-AUC | Accuracy | Majority baseline | Precision | Recall | F1 | Precision at recall 50 % |
 |---|---|---|---|---|---|---|---|---|---|
-| Forest | regional | A | 0.705 | 0.710 | 0.957 | 0.085 | 0.593 | 0.149 | 0.102 |
+| Forest | regional | A | 0.704 | 0.710 | 0.957 | 0.085 | 0.593 | 0.149 | 0.102 |
 | Forest | regional | B | 0.718 | 0.747 | 0.957 | 0.095 | 0.576 | 0.163 | 0.107 |
-| Forest | long-distance | A | 0.612 | 0.663 | 0.926 | 0.106 | 0.478 | 0.173 | 0.104 |
-| Forest | long-distance | B | 0.626 | 0.687 | 0.926 | 0.114 | 0.477 | 0.184 | 0.113 |
-| Tree | regional | A | 0.685 | 0.609 | 0.957 | 0.069 | 0.647 | 0.124 | 0.069 |
+| Forest | long-distance | A | 0.611 | 0.662 | 0.926 | 0.106 | 0.478 | 0.173 | 0.104 |
+| Forest | long-distance | B | 0.626 | 0.687 | 0.926 | 0.114 | 0.477 | 0.184 | 0.112 |
+| Tree | regional | A | 0.684 | 0.609 | 0.957 | 0.069 | 0.647 | 0.124 | 0.069 |
 | Tree | regional | B | 0.691 | 0.725 | 0.957 | 0.088 | 0.580 | 0.153 | 0.099 |
-| Tree | long-distance | A | 0.584 | 0.709 | 0.926 | 0.102 | 0.376 | 0.161 | 0.088 |
+| Tree | long-distance | A | 0.584 | 0.708 | 0.926 | 0.102 | 0.376 | 0.160 | 0.088 |
 | Tree | long-distance | B | 0.591 | 0.587 | 0.926 | 0.093 | 0.524 | 0.158 | 0.093 |
 
 Delay rate in the test winter: regional 4.3 %, long-distance 7.4 %.
-Train / CV / test AUC (forest B): regional 0.791 / 0.740 / 0.718, long-distance
+Train / CV / test AUC (forest B): regional 0.790 / 0.740 / 0.718, long-distance
 0.700 / 0.672 / 0.626.
 
 **Permutation importance (forest B, test set, drop in AUC)**: regional `rush_hour` 0.071,
 `hour` 0.033, `weekday` 0.028, `holiday` 0.027, `precip_mm` 0.020, `month` 0.016,
 `temp_c` 0.009, `is_snow` 0.000. Long-distance `hour` 0.027, `weekday` 0.023, `holiday`
-0.022, `precip_mm` 0.019, `month` 0.015, `rush_hour` 0.014, `temp_c` 0.012, `is_snow`
+0.022, `precip_mm` 0.019, `month` 0.015, `rush_hour` 0.014, `temp_c` 0.011, `is_snow`
 0.000. All three weather columns shuffled together: regional 0.027, long-distance 0.030.
 
 ## 2. What it means for the research question
 
-- Weather features improve the prediction of `delayed` in **both** traffic types, by a
-  small and almost identical absolute amount (+0.014 AUC each).
+- In the **Random Forest**, weather features improve the prediction of `delayed` in both
+  traffic types, by a small and almost identical absolute amount (+0.014 AUC each). The
+  depth-4 tree shows no clear gain (both CIs include 0).
 - There is **no evidence** that weather adds more predictive information for regional
   trains: the difference is −0.001, and the CI rules out a regional advantage larger than
   about 0.007 AUC. This does not prove the gains are equal.
-- Relative to the weaker baseline, long-distance traffic gains **more** (12.9 % vs. 6.7 %,
-  CI of the difference just excludes 0). Together with the descriptive risk differences
-  (+5.1 pp regional vs. +6.3 pp long-distance) both methods point the same way: the
-  expectation "stronger in regional traffic" is **not supported**.
-- The models are weak forecasters (AUC 0.61–0.72, precision about 10 %). That is fine for
+- So the classification part **does not support the expectation of a larger effect in
+  regional traffic**. For context, the descriptive delay-rate differences (precipitation
+  vs. dry, full period, no controls) are +5.1 pp regional and +6.3 pp long-distance. The
+  H2 test (ER) is not available yet; this handover makes no claim about its result.
+- The models are weak forecasters (AUC 0.58–0.72, precision about 10 %). That is fine for
   a comparison, but must not be sold as "we can predict delays".
 - Associations, not causes.
 
-## 3. Slide drafts (max. 3)
+## 3. Slide drafts (2 main slides, 2:50 speaking time together)
 
-**Slide A: "Weather improves the delay prediction a little, in both traffic types"**
-- Message: same model, once without and once with weather. The weather adds +0.014 AUC
-  for regional and for long-distance trains.
-- Figure: `final_ls_roc_curves.png` (dashed A vs. solid B per traffic type).
-- Speaker line: "Balanced Random Forest, trained on two winters, tested on the third. The
-  solid curve is always slightly above the dashed one, in both groups."
+Use the slide versions of the figures (`final_ls_slide_*.png`: no title, 15 pt text in
+the figure). Insert them at least 23 cm wide so the text stays at about 12 pt or more.
 
-**Slide B: "No larger weather gain for regional trains" (core result)**
-- Message: the gain is +0.014 [0.005, 0.023] regional vs. +0.014 [0.007, 0.022]
-  long-distance; difference −0.001 [−0.007, +0.007]. Relative to the baseline,
-  long-distance gains more. Consistent with H2.
-- Figure: `final_ls_auc_gain.png`.
-- Speaker line: "We resampled whole test days, because trains on the same day share the
-  weather. The two intervals overlap almost completely."
+**Main slide 1 (about 1:30): "Weather improves the prediction a little, but not more for
+regional trains"**
+- Figure: `final_ls_slide_auc_gain.png`.
+- Bullets on the slide (max. 3):
+  - Same model, with vs. without weather; trained on 2 winters, tested on the third
+  - Random Forest: +0.014 AUC regional and +0.014 long-distance; difference −0.001
+    [−0.007, +0.007]
+  - Tree (depth 4): CIs include 0, no clear gain
+- Speaker text (about 200 words): "To check the research question with a second method,
+  we trained the same model twice for each traffic type: once with the calendar only
+  (hour, weekday, rush hour, holiday, month) and once with the weather added. We trained on
+  the first two winters and tested on the winter 2025/26, which the model had never seen.
+  The question is: how much better does the model get when it knows the weather? We
+  measure that with the ROC-AUC. In the Random Forest, the weather adds 0.014 for regional
+  trains and 0.014 for long-distance trains. The intervals come from a bootstrap over whole
+  test days, because all trains on one day share the same weather. Both intervals are
+  above zero, so the forest really uses the weather. The simple tree with depth 4 shows no
+  clear gain. The key number is the difference: minus 0.001, with an interval from minus
+  0.007 to plus 0.007. So we find no evidence that weather adds more information for
+  regional trains. This does not support our expectation of a larger effect in regional
+  traffic. It fits the descriptive delay rates, where the difference was 5.1 percentage
+  points regional and 6.3 long-distance."
 
-**Slide C: "What the model relies on: calendar first, then precipitation"**
-- Message: rush hour, hour, weekday and holidays carry most of the information;
-  `precip_mm` is the strongest weather feature. Accuracy is misleading (baseline 93–96 %),
-  so we report AUC, recall and precision.
-- Figure: `final_ls_permutation_importance.png`, optionally `final_ls_tree_regional.png`
-  (readable depth-4 tree) or `final_ls_confusion_matrices.png` for the appendix.
+**Main slide 2 (about 1:20): "What the model relies on: calendar first, then
+precipitation"**
+- Figures: `final_ls_slide_permutation_importance.png` (main),
+  `final_ls_slide_confusion_B.png` (small, or as a build step).
+- Bullets on the slide (max. 3):
+  - Rush hour, hour, weekday, holidays matter most; `precip_mm` is the strongest weather
+    feature
+  - Accuracy trap: "always on time" = 95.7 % / 92.6 % accuracy, finds no delay at all
+  - Our forest: recall 58 % / 48 %, precision 10 % / 11 %: a weak forecast, fine for a
+    comparison
+- Speaker text (about 180 words): "Which information does the forest use? We shuffle one
+  feature at a time in the test set and see how much the AUC drops. For regional trains,
+  rush hour is by far the most important. For long-distance trains, hour, weekday and
+  holidays. Among the weather features, the precipitation amount matters most. Snow adds
+  nothing on top, because it is defined from precipitation and temperature. This shows what
+  the model uses, not what causes delays. Now the measures. Only about 4 % of regional and
+  7 % of long-distance arrivals are delayed. A model that always says 'on time' is right
+  95.7 or 92.6 % of the time, and finds not a single delay. That is why accuracy is
+  misleading here. We weight the rare delays more. Our forest finds 58 % of the regional
+  and 48 % of the long-distance delays, but only about one in ten alarms is a real delay.
+  As a forecast that is weak, and we say so. For our comparison it is enough, because both
+  variants are treated the same way."
+
+**Appendix (no speaking time)**
+- `final_ls_slide_roc_curves.png` (ROC curves, A dashed vs. B solid)
+- `final_ls_slide_tree_depth2.png` (first 2 levels of the regional tree) and the full
+  depth-4 tree `final_ls_tree_regional.png`
+- `final_ls_confusion_matrices.png` (A and B), the full test-measure table of section 1
+- Exploratory relative AUC gain (section 4)
 
 ## 4. Assumptions and limitations
 
@@ -109,7 +144,19 @@ Assumptions I made (small points the brief left open):
   compare A and B at the same operating point.
 - **`prev_dep_delay_min`:** left out completely (also no extra variant): it already
   contains part of the weather effect and would add a model the team has to explain.
-- **Relative AUC gain** added as robustness check after the stats review (not in the brief).
+
+**Exploratory, added after the review (appendix only, not a core result): relative AUC
+gain** = (AUC_B − AUC_A) / (AUC_A − 0.5), the gain relative to how far the controls-only
+model is above guessing. It was not planned before the first run.
+
+| Model | Traffic type | Relative gain [95 % CI] |
+|---|---|---|
+| Random Forest | regional | 6.7 % [2.4, 11.6] |
+| Random Forest | long-distance | 12.9 % [6.3, 20.7] |
+| Random Forest | regional − long-distance | −6.2 pp [−12.4, −0.4] |
+| Tree (depth 4) | regional | 3.4 % [−1.6, 9.3] |
+| Tree (depth 4) | long-distance | 8.7 % [−1.6, 21.6] |
+| Tree (depth 4) | regional − long-distance | −5.3 pp [−17.4, +4.6] |
 
 Limitations:
 - AUC gain is not an effect size; it depends on baseline AUC, delay rate and rain
@@ -127,38 +174,38 @@ Limitations:
 
 | Date | Who | Tool | Task | Result | What went wrong / what we had to fix |
 |---|---|---|---|---|---|
-| 2026-12-29 | LS | Claude Code | Classification notebook `05_classification_ls.ipynb`: SQL sampling per month, time split, GroupKFold CV, tree + Random Forest per traffic type with/without weather, test metrics, day-level bootstrap of the AUC gain, permutation importance, 5 figures, result CSVs, handover | used; all numbers from one fresh top-to-bottom run (deterministic, seed 42) | The first version explained `class_weight="balanced"` wrongly, called a bootstrap share a "p-value", wrote 150 instead of 151 test days, and framed the AUC gain as if it measured the delay effect itself. All found by the `stats-reviewer` agent and fixed. The reviewer also asked for train AUC, a relative AUC gain (which changed the reading: long-distance gains relatively more) and a group permutation of the weather features. A first figure title claimed "weather adds information" although the tree's CIs include 0. A typo in the Findings (accuracy range) was caught by re-checking against the CSV. |
-| 2026-12-29 | LS | Claude Code (`stats-reviewer` agent) | Review of the classification notebook for leakage, CV/bootstrap design, imbalance, interpretation | used, 10 of 12 points fixed | No leakage found. Not done: Brier score / log loss (nice-to-have, open point). Suggested fixed-recall comparison was added in a simple form. |
+| 2026-12-29 | LS | Claude Code | Classification notebook `05_classification_ls.ipynb`: SQL sampling per month, time split, GroupKFold CV, tree + Random Forest per traffic type with/without weather, test metrics, day-level bootstrap of the AUC gain, permutation importance, figures, result CSVs, handover | used; all numbers from one fresh top-to-bottom run (deterministic, seed 42) | The first version explained `class_weight="balanced"` wrongly, called a bootstrap share a "p-value", wrote 150 instead of 151 test days, and framed the AUC gain as if it measured the delay effect itself (all found by the `stats-reviewer` agent and fixed). A first figure title claimed "weather adds information" although the tree's CIs include 0. Team review then found more: the handover called the result "consistent with H2" (wrong: H2 expects a larger regional effect) and referred to an H2 test result that does not exist yet; "weather improves the prediction" was not limited to the Random Forest; the relative AUC gain, added after the review, was presented as a core result; two AUCs were rounded from already rounded output (0.705/0.612 instead of 0.704/0.611). All corrected; numbers in the handover are now checked by script against `results/ls/*.csv`. |
+| 2026-12-29 | LS | Claude Code (`stats-reviewer` agent) | Review of the classification notebook for leakage, CV/bootstrap design, imbalance, interpretation | used, 10 of 12 points fixed | No leakage found. Not done: Brier score / log loss (decided: not done). Suggested fixed-recall comparison was added in a simple form. Its suggestion of a relative AUC gain is kept only as an exploratory appendix result. |
 
 ## 6. Proposed changes to shared files (not made by me)
 
 - `docs/project-state.md`: tick issue #21 progress; add to "Findings": "Classification
   (test winter 2025/26, Random Forest): AUC gain from weather +0.014 regional
   [+0.005, +0.023] vs. +0.014 long-distance [+0.007, +0.022], difference −0.001
-  [−0.007, +0.007]; relative gain larger for long-distance (12.9 % vs. 6.7 %)." Change
-  log line for 2026-12-29 LS.
+  [−0.007, +0.007]; depth-4 tree: no clear gain (CIs include 0)." Change log line for
+  2026-12-29 LS.
 - `docs/research-design.md`, section 3 "Model part": the prediction "the gain is larger
   for regional traffic" should get the result next to it; replace "e.g. last weeks as
-  test set" by "last winter (2025/26) as test set"; add the relative AUC gain as
-  robustness check. Section 4 table, row "Model": add "observed: no difference".
+  test set" by "last winter (2025/26) as test set". Section 4 table, row "Model": add
+  "observed: no difference".
 - `docs/ai-log.md`: the two rows in section 5.
 - `.gitignore`: nothing needed (`results/ls/*.csv` are small and meant to be committed).
-- Presentation (`.pptx`, via issue #13): the 3 slides above; the appendix needs a
-  screenshot of the model part for the "modeling / model evaluation" points.
+- Presentation (`.pptx`, Levin only, via issue #13): the 2 main slides above and the
+  appendix figures; the appendix needs a screenshot of the model part for the
+  "modeling / model evaluation" points.
 
 ## 7. Open points for the team
 
-1. **Wording in the slides and the report:** H2 and the model now both say "not stronger
-   for regional". The concept slides said we *expect* "regional stronger". The final
-   story must say clearly that the expectation was not confirmed (that is a valid result).
-2. **H2 test (role C/ER):** align the final H2 numbers with this notebook (same test
-   period? H2 uses all three winters).
-3. **Robustness idea:** classification with `delay_gain_min > 0` as target (delay gained
-   inside ZH) would remove delays brought in from outside. Decision needed, not done.
-4. **Brier score / log loss** as a second threshold-free measure (reviewer nice-to-have).
+1. **Wording in the slides and the report:** the concept slides said we *expect* "regional
+   stronger". The classification does not support that. The final story must say so
+   clearly (a valid result). Do not quote an H2 test result until ER's test is done.
+2. **H2 test (ER):** once available, check that the slides use the same wording for both
+   methods (H2 uses all three winters, the classification tests on 2025/26 only).
+3. **Classification with `delay_gain_min > 0` as target:** decided: not done.
+4. **Brier score / log loss:** decided: not done.
 5. **PostgreSQL:** the notebook only uses standard SQL via `src/db.query()`; it should run
    unchanged on PostgreSQL, but this was **not tested** (SQLite only).
-6. Run time: about 12 minutes on a 12-core Mac (most of it the grid search and the
+6. Run time: about 13 minutes on a 12-core Mac (most of it the grid search and the
    bootstrap).
 
 ## 8. Einfache Erklärung der Methoden (Deutsch, für das Video)
@@ -215,6 +262,8 @@ Schwellenwert ab, deshalb ist sie unser Hauptmass.
 
 **AUC-Gewinn B − A.** AUC mit Wetter minus AUC ohne Wetter. Weil sich A und B nur im
 Wetter unterscheiden, misst das, wie viel zusätzliche Information das Wetter liefert.
+Wichtig: Nur beim Random Forest ist der Gewinn klar über null. Beim Baum mit Tiefe 4
+enthält das 95 %-Intervall in beiden Verkehrsarten die 0.
 
 **Bootstrap über Testtage.** Um zu sehen, wie sicher der Gewinn ist, ziehen wir 1'000-mal
 151 Testtage mit Zurücklegen, berechnen den Gewinn neu und nehmen die mittleren 95 % der
@@ -261,12 +310,14 @@ wir messen wollen. `entry_delay_min` fehlt bei 60 % der S-Bahn-Ankünfte und wü
 einer Gruppe helfen. `arr_delay_min` und `delay_gain_min` enthalten die Antwort selbst
 (Leakage).
 
-**5. «Was heisst es, dass der Gewinn in beiden Gruppen gleich gross ist? Widerspricht das
-Ihrer Hypothese?»**
+**5. «Was heisst es, dass der Gewinn in beiden Gruppen fast gleich gross ist?
+Widerspricht das Ihrer Erwartung?»**
 Wir finden keinen Hinweis, dass das Wetter im Regionalverkehr **mehr Vorhersage-
-information** liefert: Die Differenz der AUC-Gewinne ist praktisch null, und das
-95 %-Intervall schliesst Unterschiede grösser als etwa 0.007 aus. «Gleich» beweisen wir
-damit nicht. Das passt zur Hauptanalyse (H2): Dort ist der absolute Effekt im
-Fernverkehr sogar grösser. Unsere Erwartung «regional stärker» wird also von beiden
-Methoden nicht gestützt. Und: Das ist Korrelation, keine Kausalität. Das Modell zeigt,
-dass Wetter mit Verspätungen zusammenhängt, nicht dass es sie verursacht.
+information** liefert: Beim Random Forest ist die Differenz der AUC-Gewinne −0.001, und
+das 95 %-Intervall [−0.007, +0.007] schliesst Unterschiede grösser als etwa 0.007 aus.
+«Gleich» beweisen wir damit nicht. Unsere Erwartung «regional stärker» wird von der
+Klassifikation also nicht gestützt. Das passt zu den deskriptiven Verspätungsquoten:
+Bei Niederschlag steigt die Quote regional um 5.1 Prozentpunkte, im Fernverkehr um 6.3
+(ohne Kontrollen, ohne Test). Den Hypothesentest zu H2 macht ER separat, dazu sagen wir
+hier nichts. Und: Das ist Korrelation, keine Kausalität. Das Modell zeigt, dass Wetter
+mit Verspätungen zusammenhängt, nicht dass es sie verursacht.
