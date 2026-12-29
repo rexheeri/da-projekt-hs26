@@ -1,7 +1,9 @@
 # Research design
 
 Status: **decided by ER on 2026-11-03, team to confirm.** The decisions and the
-VERIFY results (checked on real data) are in section 2.
+VERIFY results (checked on real data) are in section 2. **Results added
+2026-12-29** (section 3 "Checks run", section 4 "Observed"); the hypotheses and
+tests in section 3 are unchanged from 2026-11-03.
 
 ## 1. Research question
 
@@ -149,12 +151,36 @@ Significance level **α = 0.05** for all tests, fixed in advance.
     the time of week does not drive the result; if they differ, report both
     and name time of week as a confounder. The pooled test stays primary
     (fixed before the data was seen).
+- **Checks run (notebook 04, 2026-12-29).** The answer to H2 comes from the
+  pre-specified one-sided z-test above. Everything else is labelled:
+
+  | Label | Check |
+  |---|---|
+  | **Answer** | pooled one-sided z-test on the absolute RDs |
+  | Robustness | day-cluster bootstrap (2,000 draws of whole days, seed 42) |
+  | Robustness | stratified by rush hour × day type (decided 2026-11-11) |
+  | Robustness | the 35 stops with ≥ 1 arrival of each traffic type (planned in the concept phase) |
+  | Robustness | without RE |
+  | Robustness | risk ratio (decided 2026-11-03) |
+  | Exploratory, not pre-specified | week bootstrap |
+  | Exploratory, threshold chosen after seeing the data | the 11 stops with ≥ 1,000 arrivals of each traffic type |
+  | Exploratory, not pre-specified | linear probability model adjusted for hour, weekday, month, winter, holiday |
+  | Exploratory, not pre-specified, not used for any conclusion | only arrivals that left the previous stop < 3 min late (the selection itself depends on the weather) |
 
 ### H3: More precipitation, more delays (dose-response)
 - Aggregated per day and traffic type: daily precipitation sum vs. daily delay rate.
 - **H0:** ρ = 0 (no linear correlation). **H1:** ρ > 0.
 - **Test:** Pearson correlation with p-value (course: week 7), per traffic type.
   Daily aggregation also reduces the dependence problem (see 5).
+- **Definition of daily precipitation (fixed 2026-12-29, was open):** for each
+  precipitation station used by a stop, the sum of the hourly values over the
+  local calendar day (an hour belongs to the local day in which it starts;
+  MeteoSwiss stamps the end of the hour in UTC); then the mean over these
+  stations. Station-days with fewer hours than the calendar day has (24, or 23 on
+  the switch to summer time) are dropped (61 of 21,159). Daily delay rate per
+  operating day (`service_date`), matched with the same local date. Check: a
+  second definition (mean `precip_mm` of the arrivals per day, pure SQL) gives
+  the same result (r = 0.38 in both groups).
 
 ### Model part (classification, required)
 Not a hypothesis test, but it answers the same question with a second method:
@@ -166,6 +192,11 @@ Not a hypothesis test, but it answers the same question with a second method:
 - Train/test split (time-based, e.g. last weeks as test set) and
   cross-validation; confusion matrix, precision, recall, ROC-AUC; the baseline
   is the share of the majority class.
+- **As done (notebook 05, LS):** test set = the last winter (2025/26), training
+  = 2023/24 + 2024/25; `GroupKFold(5)` by day inside the training set; controls
+  `hour, weekday, rush_hour, holiday, month`, weather `precip_mm, temp_c,
+  is_snow`; `class_weight="balanced"`; CI of the AUC gain by a bootstrap over
+  test days (same days for both traffic types).
 
 ### Optional bonus methods
 - **k-means** on stops (e.g. delay rate dry, delay rate with precipitation,
@@ -173,15 +204,19 @@ Not a hypothesis test, but it answers the same question with a second method:
   long-distance hubs.
 - **Map:** stops coloured by the extra delay under precipitation, with the
   weather stations (geodata bonus).
+- **As done (notebook 07, LK):** stop-level rates only with ≥ 500 arrivals in
+  each cell (dry, precipitation), so 157 regional stops and 9 long-distance hubs
+  qualify; k-means on delay rate dry, delay rate with precipitation and
+  log10(arrivals), standardised, k = 3. Descriptive only.
 
 ## 4. Expected results (link to the research question)
 
-| Hypothesis | Expected | Reasoning (for the slide) |
-|---|---|---|
-| H1a/b | Delay rate is higher with precipitation for both traffic types | longer dwell times, lower adhesion, slower boarding |
-| H2 | RD_regional > RD_long-distance | more stops per km means more dwell time that precipitation can extend; less buffer in tight S-Bahn timetables |
-| H3 | positive correlation, stronger for regional | dose-response supports a real effect |
-| Model | larger AUC gain from weather for regional | consistent with H2 |
+| Hypothesis | Expected | Reasoning (for the slide) | Observed (2026-12-29, `data-v1`) |
+|---|---|---|---|
+| H1a/b | Delay rate is higher with precipitation for both traffic types | longer dwell times, lower adhesion, slower boarding | **as expected**: dry / rain / snow 4.1 / 8.5 / 19.8 % regional, 7.1 / 12.6 / 28.2 % long-distance; χ² p < 0.001 in both, Cramér's V 0.095 |
+| H2 | RD_regional > RD_long-distance | more stops per km means more dwell time that precipitation can extend; less buffer in tight S-Bahn timetables | **not supported**: RD +5.06 pp regional vs. +6.30 pp long-distance, D = −1.24 pp [−1.49, −1.00], one-sided p ≈ 1. The pre-specified one-sided z-test does not support H2; the robustness checks agree. Relative (risk ratio, robustness): 2.24 vs. 1.88, larger in regional |
+| H3 | positive correlation, stronger for regional | dose-response supports a real effect | **positive, not stronger for regional**: r = 0.39 vs. 0.40, p < 0.001; slopes 0.30 vs. 0.39 pp per mm |
+| Model | larger AUC gain from weather for regional | consistent with H2 | **no difference**: random forest AUC gain +0.014 regional and +0.014 long-distance, difference −0.001 [−0.007, +0.007]; depth-4 tree: no clear gain |
 
 **Plausible counter-result:** Long-distance trains often bring delays from
 outside the study area (weather in Bern or Geneva), which blurs the local
@@ -189,6 +224,13 @@ weather effect in both directions. Mention this as a limitation. A stronger
 design would measure the **delay increase between two consecutive stops** inside
 the study area instead of the absolute delay. That is optional and depends on
 the data.
+
+**What the observed results mean (2026-12-29).** Precipitation goes together
+with more delays in both traffic types (H1, H3), but in percentage points the
+increase is not larger in regional traffic (H2, model). In relative terms the
+regional increase is larger, because regional traffic starts from a lower
+baseline (4.1 % vs. 7.1 % dry). The absolute measure was fixed as primary on
+2026-11-03, before the data was seen, so it stays primary.
 
 ## 5. Limitations (name them, don't hide them)
 
@@ -216,3 +258,8 @@ the data.
   misleading.
 - **Study period:** a few winter months in one region do not generalize to
   all of Switzerland or to summer thunderstorms.
+- **Four days missing:** 28.–31.01.2025 (Deflate64 compression in the archive
+  ZIP) are not in the data: 450 of 454 days. Final limitation, no later release.
+- **Cancellations-as-delayed check not run:** cancelled rows are dropped before
+  the weather join, so the planned robustness check (decision 2026-11-03) could
+  not be computed.
